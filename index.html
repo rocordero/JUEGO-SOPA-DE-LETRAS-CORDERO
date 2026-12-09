@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sopa de Letras Polinomial - Teoremas de Cordero</title>
+  <script src="https://www.paypal.com/sdk/js?client-id=BAAuN47oIuOnYsVlOJCYsQI8Vajpd_UueBwLUfAEQrWR4uMO3maeLRoBucQISPu7F84Vne72zTudw5PAOM&currency=USD"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #facc15;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .paywall {
+      margin-top: 16px;
+      padding: 20px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+    }
+
+    .precio-tag {
+      display: inline-block;
+      margin: 10px 0 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: #bae6fd;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .campo {
+      min-width: 160px;
+      flex: 1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #111827;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 135px;
+      flex: 1;
+    }
+
+    .stat span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .stat strong { font-size: 1.08rem; }
+
+    .motor-box, .f-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .badge-primo { color: #86efac; font-weight: 700; }
+    .badge-comp { color: #fca5a5; font-weight: 700; }
+
+    .k-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #06202e;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.secundario {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .zona-juego {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .zona-juego {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tablero-wrap {
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .sopa-grid {
+      display: grid;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .letra {
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .letra:hover {
+      border-color: var(--accent);
+    }
+
+    .letra.inicio {
+      border-color: var(--warn);
+      background: rgba(250, 204, 21, 0.25);
+      color: #fef08a;
+      transform: scale(1.06);
+    }
+
+    .letra.pista-celda {
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.28);
+      color: #f3e8ff;
+    }
+
+    .letra.hallada {
+      border-color: #16a34a;
+      background: rgba(34, 197, 94, 0.26);
+      color: #bbf7d0;
+    }
+
+    .panel-palabras {
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .panel-palabras h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .lista-palabras {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .palabra-item {
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: #111827;
+      border: 1px solid #334155;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .palabra-item.ok {
+      border-color: #16a34a;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      text-decoration: line-through;
+    }
+
+    .estado-msg {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="card" id="paywallCard">
+      <h1>Sopa de Letras Polinomial - Teoremas de Cordero</h1>
+      <p class="sub">Acceso válido por <strong>2 días (48 horas)</strong>. Al vencer el plazo, deberás volver a comprarlo.</p>
+
+      <div class="paywall">
+        <div id="motivoAcceso">Completa el pago por PayPal para activar tu pase de 2 días.</div>
+        <div class="precio-tag">Pase de 2 días: $4.00 USD</div>
+        <div id="paypal-button-container"></div>
+      </div>
+    </section>
+
+    <section class="card oculto" id="juegoCard">
+      <h1>Sopa de Letras Polinomial - Teoremas de Cordero</h1>
+      <p class="sub">Encuentra las palabras elegidas al azar de un banco de 100 palabras en horizontal, vertical o diagonal. Haz clic o toca la <strong>primera letra</strong> y luego la <strong>última letra</strong>. Evalúa <strong>k</strong> en <strong>F1(k)</strong> y <strong>F2(k)</strong>: cada primo te otorga una pista.</p>
+
+      <div class="controles">
+        <div class="campo">
+          <label for="selectTamano">Tamaño de cuadrícula</label>
+          <select id="selectTamano">
+            <option value="12">12 × 12 (8 palabras)</option>
+            <option value="14" selected>14 × 14 (10 palabras)</option>
+            <option value="16">16 × 16 (12 palabras)</option>
+          </select>
+        </div>
+
+        <div>
+          <button class="btn" id="btnNueva" type="button">Nueva sopa</button>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="stat"><span>Pase restante</span><strong id="hudPase">48h 00m</strong></div>
+        <div class="stat"><span>Encontradas</span><strong id="hudProgreso">0 / 10</strong></div>
+        <div class="stat"><span>Pistas primas</span><strong id="hudPistas">1</strong></div>
+        <div class="stat"><span>Selección</span><strong id="hudSel">Elige inicio</strong></div>
+      </div>
+
+      <div class="motor-box" id="motorBox"></div>
+      <div class="f-box" id="fBox"><span><strong>F1:</strong> pendiente</span><span><strong>F2:</strong> pendiente</span></div>
+
+      <div class="k-bar">
+        <div>
+          <label for="inputK">Ingresa un entero k y evalúa F1(k) y F2(k)</label>
+          <input id="inputK" type="number" value="1" />
+        </div>
+        <button class="btn" id="btnEvalK" type="button">Evaluar k</button>
+        <button class="btn secundario" id="btnPista" type="button">Revelar letra (1 primo)</button>
+      </div>
+
+      <div class="zona-juego">
+        <div class="tablero-wrap">
+          <div class="sopa-grid" id="gridSopa"></div>
+        </div>
+        <aside class="panel-palabras">
+          <h2>Palabras a buscar</h2>
+          <ul class="lista-palabras" id="listaPalabras"></ul>
+        </aside>
+      </div>
+
+      <div class="estado-msg" id="estadoMsg">Toca o haz clic en la primera letra de una palabra oculta.</div>
+    </section>
+  </div>
+
+  <script>
+    const PRECIO_USD = "4.00";
+    const DURACION_PASE_MS = 2 * 24 * 60 * 60 * 1000;
+    const STORAGE_KEY = "sopa_polinomial_cordero_pase_expira";
+    const PRIMOS_BASE = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
+    const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    const BANCO_100_PALABRAS = [
+      "CORDERO", "TEOREMA", "POLINOMIO", "PRIMO", "COMPUESTO",
+      "CUADRATICA", "FACTOR", "CRIBA", "MALLA", "FRACTAL",
+      "BIPRIMO", "EULER", "DIVISOR", "MODULO", "ENTERO",
+      "ALGORITMO", "BINARIA", "RESIDUO", "SEMILLA", "NUMERO",
+      "SOLUCION", "FORMA", "SUERTE", "POTENCIA", "AXIOMA",
+      "LEMA", "COROLARIO", "IDENTIDAD", "RAIZ", "GRADO",
+      "TERMINO", "VARIABLE", "CONSTANTE", "SUMA", "PRODUCTO",
+      "COCIENTE", "MULTIPLO", "PARIDAD", "SIMETRIA", "MATRIZ",
+      "VECTOR", "ESPACIO", "COORDENADA", "DIAGONAL", "COLUMNA",
+      "FILA", "TABLERO", "LOGICA", "DEDUCCION", "PRUEBA",
+      "CONJETURA", "SERIE", "SUCESION", "INTERVALO", "RANGO",
+      "ESCALA", "PATRON", "ORDEN", "SECUENCIA", "CICLO",
+      "FRECUENCIA", "DENSIDAD", "DISTRIBUCION", "ESTRUCTURA", "RED",
+      "NODO", "CAMINO", "VERTICE", "ARISTA", "SIMBOLO",
+      "CIFRA", "DIGITO", "BASE", "DECIMAL", "INFINITO",
+      "FINITO", "LIMITE", "CONTINUO", "DISCRETO", "VALIDEZ",
+      "VERDAD", "HIPOTESIS", "ANALISIS", "SINTESIS", "METODO",
+      "CALCULADORA", "CODIGO", "VARIABLE", "FUNCION", "GRAFICA",
+      "CRISTAL", "CELDA", "ESTADIO", "TIEMPO", "ESPIRAL",
+      "ARMONIA", "EQUILIBRIO", "ESTRATEGIA", "VICTORIA", "JUGADA"
+    ];
+
+    const DIRECCIONES = [
+      [0, 1], [0, -1],
+      [1, 0], [-1, 0],
+      [1, 1], [-1, -1],
+      [1, -1], [-1, 1]
+    ];
+
+    const el = {
+      paywallCard: document.getElementById("paywallCard"),
+      juegoCard: document.getElementById("juegoCard"),
+      motivoAcceso: document.getElementById("motivoAcceso"),
+      hudPase: document.getElementById("hudPase"),
+      hudProgreso: document.getElementById("hudProgreso"),
+      hudPistas: document.getElementById("hudPistas"),
+      hudSel: document.getElementById("hudSel"),
+      selectTamano: document.getElementById("selectTamano"),
+      btnNueva: document.getElementById("btnNueva"),
+      motorBox: document.getElementById("motorBox"),
+      fBox: document.getElementById("fBox"),
+      inputK: document.getElementById("inputK"),
+      btnEvalK: document.getElementById("btnEvalK"),
+      btnPista: document.getElementById("btnPista"),
+      gridSopa: document.getElementById("gridSopa"),
+      listaPalabras: document.getElementById("listaPalabras"),
+      estadoMsg: document.getElementById("estadoMsg")
+    };
+
+    let juego = null;
+    let inicializado = false;
+
+    function obtenerExpiracionPase() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const exp = raw ? Number(raw) : 0;
+      return Number.isFinite(exp) ? exp : 0;
+    }
+
+    function activarPaseDosDias() {
+      const expiraEn = Date.now() + DURACION_PASE_MS;
+      localStorage.setItem(STORAGE_KEY, String(expiraEn));
+      sincronizarAcceso();
+    }
+
+    function formatearRestante(ms) {
+      const totalMin = Math.max(0, Math.floor(ms / 60000));
+      const horas = Math.floor(totalMin / 60);
+      const minutos = totalMin % 60;
+      return `${horas}h ${String(minutos).padStart(2, "0")}m`;
+    }
+
+    function sincronizarAcceso() {
+      const ahora = Date.now();
+      const exp = obtenerExpiracionPase();
+      const activo = exp > ahora;
+
+      if (activo) {
+        el.paywallCard.classList.add("oculto");
+        el.juegoCard.classList.remove("oculto");
+        el.hudPase.textContent = formatearRestante(exp - ahora);
+        if (!inicializado) {
+          inicializado = true;
+          iniciarSopa();
+        }
+      } else {
+        el.juegoCard.classList.add("oculto");
+        el.paywallCard.classList.remove("oculto");
+        if (exp > 0) {
+          localStorage.removeItem(STORAGE_KEY);
+          el.motivoAcceso.textContent = "Tu pase de 2 días ha vencido. Vuelve a comprarlo por $4.00 USD para jugar de nuevo.";
+        } else {
+          el.motivoAcceso.textContent = "Adquiere tu pase de 2 días por $4.00 USD para acceder al juego.";
+        }
+      }
+    }
+
+    if (window.paypal && document.getElementById("paypal-button-container")) {
+      paypal.Buttons({
+        createOrder: (data, actions) => {
+          return actions.order.create({
+            purchase_units: [{
+              description: "Pase de 2 días - Sopa de Letras Polinomial Teoremas de Cordero",
+              amount: { currency_code: "USD", value: PRECIO_USD }
+            }]
+          });
+        },
+        onApprove: (data, actions) => {
+          return actions.order.capture().then(() => {
+            activarPaseDosDias();
+          });
+        },
+        onError: () => {
+          el.motivoAcceso.textContent = "Ocurrió un problema con el pago de PayPal. Inténtalo de nuevo.";
+        }
+      }).render("#paypal-button-container");
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function esPrimo(n) {
+      if (!Number.isFinite(n) || n < 2 || !Number.isInteger(n)) return false;
+      if (n === 2 || n === 3) return true;
+      if (n % 2 === 0 || n % 3 === 0) return false;
+      for (let i = 5; i * i <= n; i += 6) {
+        if (n % i === 0 || n % (i + 2) === 0) return false;
+      }
+      return true;
+    }
+
+    function generarMotorCordero(anterior) {
+      let b1 = randInt(2, 12);
+      let b2 = randInt(2, 12);
+      if (b2 === b1) b2 = (b2 % 11) + 2;
+      let r = randInt(1, 9);
+
+      if (anterior) {
+        if (b1 === anterior.b1) b1 = (b1 % 11) + 2;
+        if (b2 === anterior.b2 || b2 === b1) b2 = ((b2 + 1) % 11) + 2;
+        if (r === anterior.r) r = (r % 9) + 1;
+      }
+
+      let elegido = null;
+      for (let i = 0; i < 600; i++) {
+        const teorema = randInt(1, 2);
+        const u = randInt(1, 12);
+        const v = randInt(1, 10);
+        const p = PRIMOS_BASE[randInt(0, PRIMOS_BASE.length - 1)];
+        const P = teorema === 1 ? (u * u - u * v + p * v * v) : (2 * u * u + p * v * v);
+        if (esPrimo(P) && (!anterior || P !== anterior.P)) {
+          elegido = { teorema, u, v, p, P };
+          break;
+        }
+      }
+
+      if (!elegido) {
+        elegido = { teorema: 1, u: 3, v: 2, p: 2, P: 11 };
+      }
+
+      const { teorema, u, v, p, P } = elegido;
+      const A1 = b1 * b1;
+      const B1 = 2 * r * b1 - A1;
+      const C1 = r * r - r * b1 + P * A1;
+
+      const A2 = b2 * b2;
+      const B2 = -2 * r * b2 + A2;
+      const C2 = r * r - r * b2 + P * A2;
+
+      return { teorema, b1, b2, r, u, v, p, P, A1, B1, C1, A2, B2, C2 };
+    }
+
+    function construirCuadricula(N, cantidadPalabras) {
+      const unicas = [...new Set(BANCO_100_PALABRAS)].filter((w) => w.length <= N);
+      for (let i = unicas.length - 1; i > 0; i--) {
+        const j = randInt(0, i);
+        [unicas[i], unicas[j]] = [unicas[j], unicas[i]];
+      }
+      const seleccionadas = unicas.slice(0, cantidadPalabras);
+      const grid = Array.from({ length: N }, () => Array(N).fill(""));
+      const ubicaciones = [];
+
+      for (const palabra of seleccionadas) {
+        let colocada = false;
+        for (let intento = 0; intento < 250 && !colocada; intento++) {
+          const [dr, dc] = DIRECCIONES[randInt(0, DIRECCIONES.length - 1)];
+          const r0 = randInt(0, N - 1);
+          const c0 = randInt(0, N - 1);
+          const rFin = r0 + dr * (palabra.length - 1);
+          const cFin = c0 + dc * (palabra.length - 1);
+          if (rFin < 0 || rFin >= N || cFin < 0 || cFin >= N) continue;
+
+          let compatible = true;
+          const coords = [];
+          for (let i = 0; i < palabra.length; i++) {
+            const rr = r0 + dr * i;
+            const cc = c0 + dc * i;
+            if (grid[rr][cc] !== "" && grid[rr][cc] !== palabra[i]) {
+              compatible = false;
+              break;
+            }
+            coords.push({ r: rr, c: cc });
+          }
+
+          if (compatible) {
+            for (let i = 0; i < palabra.length; i++) {
+              const { r, c } = coords[i];
+              grid[r][c] = palabra[i];
+            }
+            ubicaciones.push({ palabra, coords, encontrada: false });
+            colocada = true;
+          }
+        }
+      }
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] === "") {
+            grid[r][c] = ALFABETO[randInt(0, ALFABETO.length - 1)];
+          }
+        }
+      }
+
+      return { grid, ubicaciones };
+    }
+
+    function obtenerSegmento(r1, c1, r2, c2) {
+      const dr = r2 - r1;
+      const dc = c2 - c1;
+      const pasos = Math.max(Math.abs(dr), Math.abs(dc));
+      if (pasos === 0) return [{ r: r1, c: c1 }];
+      if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return null;
+      const stepR = dr === 0 ? 0 : dr / pasos;
+      const stepC = dc === 0 ? 0 : dc / pasos;
+      const celdas = [];
+      for (let i = 0; i <= pasos; i++) {
+        celdas.push({ r: r1 + stepR * i, c: c1 + stepC * i });
+      }
+      return celdas;
+    }
+
+    function seleccionarCelda(r, c) {
+      if (!juego) return;
+      if (!juego.inicioSel) {
+        juego.inicioSel = { r, c };
+        el.estadoMsg.textContent = `Inicio marcado en (${r + 1}, ${c + 1}) [${juego.grid[r][c]}]. Ahora selecciona la última letra de la palabra.`;
+        renderizar();
+        return;
+      }
+
+      const { r: r1, c: c1 } = juego.inicioSel;
+      if (r1 === r && c1 === c) {
+        juego.inicioSel = null;
+        el.estadoMsg.textContent = "Selección cancelada. Elige la primera letra de una palabra.";
+        renderizar();
+        return;
+      }
+
+      const segmento = obtenerSegmento(r1, c1, r, c);
+      juego.inicioSel = null;
+
+      if (!segmento) {
+        el.estadoMsg.textContent = "La selección debe ser una línea recta horizontal, vertical o diagonal.";
+        renderizar();
+        return;
+      }
+
+      const texto = segmento.map(({ r: rr, c: cc }) => juego.grid[rr][cc]).join("");
+      const textoInv = texto.split("").reverse().join("");
+      const hallada = juego.ubicaciones.find(
+        (u) => !u.encontrada && (u.palabra === texto || u.palabra === textoInv)
+      );
+
+      if (hallada) {
+        hallada.encontrada = true;
+        segmento.forEach(({ r: rr, c: cc }) => {
+          juego.halladasSet.add(`${rr},${cc}`);
+          juego.pistasSet.delete(`${rr},${cc}`);
+        });
+
+        const total = juego.ubicaciones.length;
+        const hechas = juego.ubicaciones.filter((u) => u.encontrada).length;
+        if (hechas === total) {
+          el.estadoMsg.textContent = `¡Felicidades! Encontraste todas las ${total} palabras.`;
+        } else {
+          el.estadoMsg.textContent = `¡Encontraste "${hallada.palabra}"! (${hechas} de ${total}).`;
+        }
+      } else {
+        el.estadoMsg.textContent = `"${texto}" no coincide con ninguna palabra pendiente de la lista.`;
+      }
+      renderizar();
+    }
+
+    function evaluarK() {
+      if (!juego) return;
+      const k = Number(el.inputK.value);
+      if (!Number.isInteger(k)) {
+        el.estadoMsg.textContent = "Ingresa un número entero válido para k.";
+        return;
+      }
+
+      juego.motor = generarMotorCordero(juego.motor);
+      const { A1, B1, C1, A2, B2, C2 } = juego.motor;
+      const F1 = (A1 * k + B1) * k + C1;
+      const F2 = (A2 * k + B2) * k + C2;
+      const p1 = esPrimo(F1);
+      const p2 = esPrimo(F2);
+      juego.ultimoF = { k, F1, F2, p1, p2 };
+      el.inputK.value = String(k + 1);
+
+      if (p1 || p2) {
+        juego.pistas += 1;
+        el.estadoMsg.textContent = `¡Primo obtenido con k = ${k}! Ganaste +1 pista polinomial (total: ${juego.pistas}).`;
+      } else {
+        el.estadoMsg.textContent = `Dos compuestos con k = ${k} (F1 = ${F1}, F2 = ${F2}). Sin pista adicional.`;
+      }
+      renderizar();
+    }
+
+    function usarPista() {
+      if (!juego || juego.pistas <= 0) return;
+      const pendientes = juego.ubicaciones.filter((u) => !u.encontrada);
+      if (pendientes.length === 0) return;
+
+      const objetivo = pendientes[randInt(0, pendientes.length - 1)];
+      const primeraCoord = objetivo.coords[0];
+      juego.pistasSet.add(`${primeraCoord.r},${primeraCoord.c}`);
+      juego.pistas -= 1;
+      el.estadoMsg.textContent = `Pista aplicada: la palabra "${objetivo.palabra}" comienza en fila ${primeraCoord.r + 1}, columna ${primeraCoord.c + 1}.`;
+      renderizar();
+    }
+
+    function iniciarSopa() {
+      const N = Math.min(16, Math.max(12, Number(el.selectTamano.value) || 14));
+      const cantidad = N === 12 ? 8 : (N === 14 ? 10 : 12);
+      const { grid, ubicaciones } = construirCuadricula(N, cantidad);
+
+      juego = {
+        N,
+        grid,
+        ubicaciones,
+        inicioSel: null,
+        halladasSet: new Set(),
+        pistasSet: new Set(),
+        pistas: 1,
+        motor: generarMotorCordero(juego ? juego.motor : null),
+        ultimoF: null
+      };
+
+      el.inputK.value = "1";
+      el.estadoMsg.textContent = `Nueva sopa de letras ${N}×${N} con ${ubicaciones.length} palabras al azar. Tienes 1 pista inicial.`;
+      renderizar();
+    }
+
+    function renderizar() {
+      if (!juego) return;
+      const { N, grid, ubicaciones, inicioSel, halladasSet, pistasSet, pistas, motor, ultimoF } = juego;
+
+      const encontradas = ubicaciones.filter((u) => u.encontrada).length;
+      el.hudProgreso.textContent = `${encontradas} / ${ubicaciones.length}`;
+      el.hudPistas.textContent = String(pistas);
+      el.hudSel.textContent = inicioSel ? `(${inicioSel.r + 1}, ${inicioSel.c + 1})` : "Elige inicio";
+      el.btnPista.disabled = pistas <= 0 || encontradas === ubicaciones.length;
+
+      const formula = motor.teorema === 1 ? "u^2 - uv + pv^2" : "2u^2 + pv^2";
+      el.motorBox.innerHTML =
+        `<span><strong>Motor:</strong></span>` +
+        `<span>b1 = <strong>${motor.b1}</strong></span>` +
+        `<span>b2 = <strong>${motor.b2}</strong></span>` +
+        `<span>r = <strong>${motor.r}</strong></span>` +
+        `<span>u = <strong>${motor.u}</strong></span>` +
+        `<span>v = <strong>${motor.v}</strong></span>` +
+        `<span>p = <strong>${motor.p}</strong></span>` +
+        `<span>P (${formula}) = <strong>${motor.P}</strong></span>`;
+
+      if (!ultimoF) {
+        el.fBox.innerHTML = `<span><strong>F1:</strong> pendiente</span><span><strong>F2:</strong> pendiente</span>`;
+      } else {
+        const { k, F1, F2, p1, p2 } = ultimoF;
+        el.fBox.innerHTML =
+          `<span><strong>k = ${k}:</strong></span>` +
+          `<span><strong>F1 = ${F1}</strong> <span class="${p1 ? "badge-primo" : "badge-comp"}">(${p1 ? "Primo" : "Compuesto"})</span></span>` +
+          `<span><strong>F2 = ${F2}</strong> <span class="${p2 ? "badge-primo" : "badge-comp"}">(${p2 ? "Primo" : "Compuesto"})</span></span>`;
+      }
+
+      const tamCelda = N <= 12 ? 38 : (N <= 14 ? 34 : 30);
+      const fontSize = N <= 14 ? "1rem" : "0.9rem";
+
+      el.gridSopa.style.gridTemplateColumns = `repeat(${N}, ${tamCelda}px)`;
+      el.gridSopa.innerHTML = "";
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.style.width = `${tamCelda}px`;
+          btn.style.height = `${tamCelda}px`;
+          btn.style.fontSize = fontSize;
+
+          const key = `${r},${c}`;
+          btn.className = "letra";
+          if (halladasSet.has(key)) btn.classList.add("hallada");
+          if (pistasSet.has(key)) btn.classList.add("pista-celda");
+          if (inicioSel && inicioSel.r === r && inicioSel.c === c) btn.classList.add("inicio");
+
+          btn.textContent = grid[r][c];
+          btn.addEventListener("pointerdown", (e) => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+            e.preventDefault();
+            seleccionarCelda(r, c);
+          });
+
+          el.gridSopa.appendChild(btn);
+        }
+      }
+
+      el.listaPalabras.innerHTML = "";
+      for (const item of ubicaciones) {
+        const li = document.createElement("li");
+        li.className = "palabra-item" + (item.encontrada ? " ok" : "");
+        li.innerHTML = `<span>${item.palabra}</span><span>${item.encontrada ? "✓" : `${item.palabra.length} letras`}</span>`;
+        el.listaPalabras.appendChild(li);
+      }
+    }
+
+    el.btnEvalK.addEventListener("click", evaluarK);
+    el.inputK.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        evaluarK();
+      }
+    });
+
+    el.btnPista.addEventListener("click", usarPista);
+    el.btnNueva.addEventListener("click", iniciarSopa);
+    el.selectTamano.addEventListener("change", iniciarSopa);
+
+    sincronizarAcceso();
+    setInterval(sincronizarAcceso, 30000);
+  </script>
+</body>
+</html>
