@@ -90,7 +90,7 @@
       margin-bottom: 4px;
     }
 
-    select, input {
+    select {
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
@@ -299,7 +299,7 @@
 
     <section class="card oculto" id="juegoCard">
       <h1>Sopa de Letras Polinomial - Teoremas de Cordero</h1>
-      <p class="sub">Encuentra las palabras elegidas al azar de un banco de 100 palabras en horizontal, vertical o diagonal. Haz clic o toca la <strong>primera letra</strong> y luego la <strong>última letra</strong>. Evalúa <strong>k</strong> en <strong>F1(k)</strong> y <strong>F2(k)</strong>: cada primo te otorga una pista.</p>
+      <p class="sub">Encuentra las palabras elegidas al azar de un banco de 100 palabras en horizontal, vertical o diagonal. Haz clic o toca la <strong>primera letra</strong> y luego la <strong>última letra</strong>. Elige una de las 10 opciones de <strong>k</strong> para evaluar <strong>F1(k)</strong> y <strong>F2(k)</strong>.</p>
 
       <div class="controles">
         <div class="campo">
@@ -328,8 +328,19 @@
 
       <div class="k-bar">
         <div>
-          <label for="inputK">Ingresa un entero k y evalúa F1(k) y F2(k)</label>
-          <input id="inputK" type="number" value="1" />
+          <label for="selectK">Elige una de las 10 opciones de k y evalúa F1(k) y F2(k)</label>
+          <select id="selectK">
+            <option value="1" selected>Opción 1 (k = 1)</option>
+            <option value="2">Opción 2 (k = 2)</option>
+            <option value="3">Opción 3 (k = 3)</option>
+            <option value="4">Opción 4 (k = 4)</option>
+            <option value="5">Opción 5 (k = 5)</option>
+            <option value="6">Opción 6 (k = 6)</option>
+            <option value="7">Opción 7 (k = 7)</option>
+            <option value="8">Opción 8 (k = 8)</option>
+            <option value="9">Opción 9 (k = 9)</option>
+            <option value="10">Opción 10 (k = 10)</option>
+          </select>
         </div>
         <button class="btn" id="btnEvalK" type="button">Evaluar k</button>
         <button class="btn secundario" id="btnPista" type="button">Revelar letra (1 primo)</button>
@@ -374,9 +385,9 @@
       "CIFRA", "DIGITO", "BASE", "DECIMAL", "INFINITO",
       "FINITO", "LIMITE", "CONTINUO", "DISCRETO", "VALIDEZ",
       "VERDAD", "HIPOTESIS", "ANALISIS", "SINTESIS", "METODO",
-      "CALCULADORA", "CODIGO", "VARIABLE", "FUNCION", "GRAFICA",
-      "CRISTAL", "CELDA", "ESTADIO", "TIEMPO", "ESPIRAL",
-      "ARMONIA", "EQUILIBRIO", "ESTRATEGIA", "VICTORIA", "JUGADA"
+      "CALCULADORA", "CODIGO", "FUNCION", "GRAFICA", "CRISTAL",
+      "CELDA", "ESTADIO", "TIEMPO", "ESPIRAL", "ARMONIA",
+      "EQUILIBRIO", "ESTRATEGIA", "VICTORIA", "JUGADA", "PROPIEDAD"
     ];
 
     const DIRECCIONES = [
@@ -398,7 +409,7 @@
       btnNueva: document.getElementById("btnNueva"),
       motorBox: document.getElementById("motorBox"),
       fBox: document.getElementById("fBox"),
-      inputK: document.getElementById("inputK"),
+      selectK: document.getElementById("selectK"),
       btnEvalK: document.getElementById("btnEvalK"),
       btnPista: document.getElementById("btnPista"),
       gridSopa: document.getElementById("gridSopa"),
@@ -652,9 +663,9 @@
 
     function evaluarK() {
       if (!juego) return;
-      const k = Number(el.inputK.value);
-      if (!Number.isInteger(k)) {
-        el.estadoMsg.textContent = "Ingresa un número entero válido para k.";
+      const k = Number(el.selectK.value);
+      if (!Number.isInteger(k) || k < 1 || k > 10) {
+        el.estadoMsg.textContent = "Selecciona una de las 10 opciones válidas para k (1 a 10).";
         return;
       }
 
@@ -665,7 +676,7 @@
       const p1 = esPrimo(F1);
       const p2 = esPrimo(F2);
       juego.ultimoF = { k, F1, F2, p1, p2 };
-      el.inputK.value = String(k + 1);
+      el.selectK.value = String(k < 10 ? k + 1 : 1);
 
       if (p1 || p2) {
         juego.pistas += 1;
@@ -706,7 +717,7 @@
         ultimoF: null
       };
 
-      el.inputK.value = "1";
+      el.selectK.value = "1";
       el.estadoMsg.textContent = `Nueva sopa de letras ${N}×${N} con ${ubicaciones.length} palabras al azar. Tienes 1 pista inicial.`;
       renderizar();
     }
@@ -783,13 +794,6 @@
     }
 
     el.btnEvalK.addEventListener("click", evaluarK);
-    el.inputK.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        evaluarK();
-      }
-    });
-
     el.btnPista.addEventListener("click", usarPista);
     el.btnNueva.addEventListener("click", iniciarSopa);
     el.selectTamano.addEventListener("change", iniciarSopa);
